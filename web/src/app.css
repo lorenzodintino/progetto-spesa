@@ -1,0 +1,193 @@
+/* Spesa: il foglietto sul frigo. Carta bianca, biro blu, penna rossa per errori e cancellazioni.
+   Tutte le misure stanno su una griglia di 4 px. */
+:root {
+  --paper: #fbfcfd;        /* fondo della pagina */
+  --sheet: #ffffff;        /* superfici sollevate: pannelli, campi */
+  --ink: #1a2130;          /* testo principale */
+  --pencil: #5a6473;       /* testo secondario */
+  --hint: #6b7482;         /* segnaposto e note piccole */
+  --line: #e4e9f0;         /* righe sottili */
+  --desk: #eef1f5;         /* sui computer: il piano su cui sta il foglio */
+  --edge: #c9d1dc;         /* bordi dei campi */
+  --mark: #8a94a4;         /* cerchi da spuntare: almeno 3:1 sul foglio */
+  --grid: #e3eaf5;         /* quadretti della scheda di accesso */
+  --squares: #e9eef6;      /* quadretti del foglio, più tenui: il testo ci sta sopra */
+  --quadretti: linear-gradient(var(--squares) 1px, transparent 1px), linear-gradient(90deg, var(--squares) 1px, transparent 1px);
+  --biro: #1d3fa6;         /* azioni, quantità, spunte */
+  --on-biro: #ffffff;
+  --biro-soft: #e8eefb;
+  --biro-on-ink: #93abff;  /* azioni sul fondo inchiostro (il toast) */
+  --redpen: #c2302a;       /* errori e azioni che cancellano */
+  --redpen-soft: #fcebea;
+  --shadow-float: 0 8px 24px rgb(16 24 40 / 0.14), 0 1px 3px rgb(16 24 40 / 0.08);
+
+  --font: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --t-xs: 13px;
+  --t-sm: 15px;
+  --t-md: 17px;
+  --t-lg: 20px;
+  --t-xl: 22px;
+
+  --r-sm: 8px;
+  --r: 10px;
+  --r-lg: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* quadretti: margine laterale tale che la colonna sia larga un numero intero di quadretti */
+  --gx: 16px;
+
+  font-family: var(--font);
+  font-size: var(--t-md);
+  line-height: 1.4;
+  color: var(--ink);
+  /* niente sfondo qui: così quello a quadretti di body copre tutta la finestra, anche le pagine corte */
+  color-scheme: light;
+  caret-color: var(--biro);
+  scrollbar-color: var(--line) transparent;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  /* la testata fissa e «Fine spesa» non devono coprire il campo che riceve il focus */
+  scroll-padding: calc(var(--safe-top) + 224px) 0 calc(var(--safe-bottom) + 96px);
+}
+
+/* lo stesso foglietto, di sera. data-theme lo mettono index.html e lib/tema.svelte.js:
+   segue il telefono finché non si sceglie un tema dal pulsante in alto */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f1630;
+  --sheet: #16203d;
+  --ink: #e8ecf3;
+  --pencil: #a9b3c8;
+  --hint: #98a3bb;
+  --line: #25304d;
+  --edge: #3a4768;
+  --mark: #75819b;
+  --grid: #1c2645;
+  --squares: #18213f;
+  --biro: #93abff;
+  --on-biro: #0c1020;
+  --biro-soft: #22305a;
+  --biro-on-ink: #1d3fa6;
+  --redpen: #ff8a7f;
+  --redpen-soft: #3a1f22;
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
+  --desk: #0a0f22;
+}
+
+@supports (width: round(down, 100vw, 16px)) {
+  :root { --gx: calc((100vw - round(down, 100vw - 32px, 16px)) / 2); }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { overscroll-behavior-y: none; }
+/* quadretti: tutta l'app è un foglio a quadretti da 16 px. Le barre che restano in cima ripetono
+   gli stessi quadretti e stanno a multipli di 16 px dall'alto, così le righe combaciano. */
+body { background-color: var(--paper); background-image: var(--quadretti); background-size: 16px 16px; background-position: var(--gx) var(--safe-top); }
+/* su uno schermo largo la colonna dell'app è un foglio con i suoi bordi */
+@media (min-width: 700px) {
+  :root { --gx: 16px; }
+  body { background: var(--desk); }
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+::selection { background: var(--biro-soft); color: var(--ink); }
+
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+}
+button:disabled { cursor: default; }
+
+:focus-visible { outline: 2px solid var(--biro); outline-offset: 2px; border-radius: var(--r-sm); }
+
+input, select {
+  width: 100%;
+  height: 48px;
+  line-height: 16px;
+  border: 1px solid var(--edge);
+  background: var(--sheet);
+  border-radius: var(--r);
+  padding: calc(16px - 0.6em) 12px 0; /* quadretti: base delle lettere sulla seconda riga */
+  font-size: 16px; /* evita lo zoom su iOS */
+  outline: none;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+input::placeholder { color: var(--hint); opacity: 1; }
+input:focus { border-color: var(--biro); box-shadow: 0 0 0 3px var(--biro-soft); }
+input[type='search']::-webkit-search-cancel-button { appearance: none; } /* c'è già il nostro pulsante per cancellare */
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  /* quadretti: alto tre quadretti, le lettere poggiano sulla seconda riga */
+  line-height: 16px;
+  padding: calc(16px - 0.6em) 20px 0;
+  white-space: nowrap;
+  border-radius: var(--r);
+  background: var(--biro);
+  color: var(--on-biro);
+  font-weight: 600;
+  font-size: 16px;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; }
+.btn.ghost { background: var(--biro-soft); color: var(--biro); }
+.btn.quiet { background: transparent; color: var(--pencil); }
+.btn.danger { background: transparent; color: var(--redpen); box-shadow: inset 0 0 0 1px currentColor; }
+.btn.block { width: 100%; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn.quiet:hover { background: var(--biro-soft); color: var(--biro); filter: none; }
+  .btn.danger:hover { background: var(--redpen-soft); filter: none; }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--pencil);
+  height: 16px;
+  margin: 32px 0 0;
+  line-height: 16px; translate: 0 calc(8px - 0.3em);
+}
+.heading .count { color: var(--hint); font-weight: 400; }
+
+.muted { color: var(--pencil); }
+.small { font-size: var(--t-xs); }
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--pencil);
+  padding: 48px 16px;
+  line-height: 32px;
+}
+.empty .icon { color: var(--hint); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

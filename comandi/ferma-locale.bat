@@ -1,0 +1,21 @@
+@echo off
+rem Ferma l'app locale e il container del database, se sono accesi. I dati restano nel volume Docker.
+setlocal
+cd /d "%~dp0.."
+set "PAUSA="
+echo %cmdcmdline% | "%SystemRoot%\System32\find.exe" /i "%~nx0" >nul && set "PAUSA=1"
+set "ERR=1"
+
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js non trovato: installalo da https://nodejs.org ^(versione 20 o successiva^) e rilancia.
+  goto fine
+)
+
+node comandi\lib\locale.mjs ferma
+if errorlevel 1 goto fine
+set "ERR=0"
+
+:fine
+if defined PAUSA pause
+exit /b %ERR%
