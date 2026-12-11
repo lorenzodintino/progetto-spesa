@@ -36,6 +36,22 @@
     }
   }
 
+  // «Fine spesa» e la sua conferma galleggiano in basso: gli avvisi (App.svelte) salgono sopra di loro
+  // invece di coprirli, e seguono l'altezza quando si apre la conferma. Senza il pulsante tornano giù.
+  /** @param {HTMLElement} el */
+  function liftToasts(el) {
+    const root = document.documentElement.style;
+    // 16px fra il fondo e il pulsante, 16px fra il pulsante e l'avviso
+    const place = () => root.setProperty('--toast-bottom', `${el.offsetHeight + 32}px`);
+    place();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.removeProperty('--toast-bottom');
+    };
+  }
+
   async function finish() {
     busy = true;
     try {
@@ -96,7 +112,7 @@
 
 {#if taken.length}
   <div class="finish-space"></div>
-  <div class="finish">
+  <div class="finish" {@attach liftToasts}>
     {#if confirming}
       <div class="confirm">
         <p>

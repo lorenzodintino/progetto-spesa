@@ -61,18 +61,27 @@ export async function api(path, { method = 'GET', body, hid } = {}) {
   return data;
 }
 
-// Messaggio in basso. Con action mostra un pulsante (es. "Annulla"); ms = 0 non si chiude da solo.
+// Messaggio in basso. Con action mostra un pulsante (es. "Annulla"); ms = 0 non si chiude da solo e resta
+// sotto gli altri: un messaggio breve lo copre per qualche secondo, poi torna (es. «Aggiorna» per una
+// versione nuova). Sparisce solo quando lo si tocca.
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let toastTimer;
+/** @type {import('./types').Toast | null} messaggio che resta finché non si tocca */
+let stickyToast = null;
+let showingSticky = false;
 /** @param {string} msg @param {{ action?: ToastAction, ms?: number }} [options] */
 export function toast(msg, { action, ms = action ? 5000 : 2600 } = {}) {
-  app.toast = { msg, action };
   clearTimeout(toastTimer);
-  if (ms) toastTimer = setTimeout(() => (app.toast = null), ms);
+  app.toast = { msg, action };
+  showingSticky = !ms;
+  if (ms) toastTimer = setTimeout(closeToast, ms);
+  else stickyToast = { msg, action };
 }
 export function closeToast() {
   clearTimeout(toastTimer);
-  app.toast = null;
+  if (showingSticky) stickyToast = null;
+  app.toast = stickyToast && { ...stickyToast };
+  showingSticky = !!stickyToast;
 }
 
 // ---------- cache locale (per aprire l'app senza rete) ----------

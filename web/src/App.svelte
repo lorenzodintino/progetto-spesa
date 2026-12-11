@@ -217,7 +217,8 @@
   .hl { font-weight: 600; color: var(--biro); }
   .invite p { margin-bottom: 12px; }
 
-  .toast-region { position: fixed; left: 0; right: 0; bottom: calc(24px + var(--safe-bottom)); z-index: 50; pointer-events: none; }
+  /* --toast-bottom lo mette Spesa.svelte quando c'è «Fine spesa»: l'avviso sale sopra il pulsante e la conferma */
+  .toast-region { position: fixed; left: 0; right: 0; bottom: calc(var(--toast-bottom, 24px) + var(--safe-bottom)); z-index: 50; pointer-events: none; }
   .toast {
     margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); pointer-events: auto;
     display: flex; align-items: center; gap: 16px;
