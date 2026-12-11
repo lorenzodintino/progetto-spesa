@@ -1,4 +1,4 @@
-// Lista: quantità di più prodotti e "Annulla" dopo aver tolto un prodotto.
+// Lista: quantità di più prodotti, "Annulla" dopo aver tolto un prodotto, card dei suggerimenti.
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import Lista from '../src/lib/Lista.svelte';
@@ -66,4 +66,29 @@ test('"Annulla" rimette in lista il prodotto tolto, con la sua quantità', async
 
   await vi.waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url === '/api/list')).toBe(true));
   expect(calls.find((c) => c.method === 'POST' && c.url === '/api/list').body).toMatchObject({ product_id: 10, quantity: '2 l' });
+});
+
+/** @param {Partial<import('../src/lib/types').Suggestion>} s */
+const suggestion = (s) => ({ id: 20, name: 'Yogurt', icon: '🥣', category_id: 1, times: 4, daysSince: 9, avgInterval: 7, due: true, score: 1, ...s });
+// le righe piccole di ogni card dei suggerimenti, card per card
+const suggestionLines = () => [...document.querySelectorAll('.sugg')].map((card) => [...card.querySelectorAll('.why')].map((w) => w.textContent.trim()));
+
+test('la card dei suggerimenti mostra il ritmo e l\'ultima volta su due righe, così il testo sta nella card', () => {
+  app.suggestions = [
+    suggestion({ id: 20, name: 'Yogurt', due: true, avgInterval: 14, daysSince: 12 }),
+    suggestion({ id: 21, name: 'Biscotti', due: false, avgInterval: null, times: 3, daysSince: 1 }),
+  ];
+  flushSync();
+
+  expect(suggestionLines()).toEqual([
+    ['ogni ~14 gg', '12 giorni fa'],
+    ['3 volte', 'ieri'],
+  ]);
+});
+
+test('un prodotto comprato una volta sola dice «1 volta», non «1 volte»', () => {
+  app.suggestions = [suggestion({ due: false, avgInterval: null, times: 1, daysSince: 26 })];
+  flushSync();
+
+  expect(suggestionLines()).toEqual([['1 volta', '26 giorni fa']]);
 });

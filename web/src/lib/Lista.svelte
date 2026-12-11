@@ -126,9 +126,8 @@
         <button class="sugg" class:due={s.due} onclick={() => addProduct(s)}>
           <span class="emoji">{s.icon}</span>
           <span class="sname">{s.name}</span>
-          <span class="why">
-            {#if s.due}ogni ~{s.avgInterval} gg · {daysLabel(s.daysSince)}{:else}{s.times} volte · {daysLabel(s.daysSince)}{/if}
-          </span>
+          <span class="why">{#if s.due}ogni ~{s.avgInterval} gg{:else}{s.times} {s.times === 1 ? 'volta' : 'volte'}{/if}</span>
+          <span class="why when">{daysLabel(s.daysSince)}</span>
         </button>
       {/each}
     </div>
@@ -212,13 +211,15 @@
 
   .suggestions { display: flex; gap: 16px; overflow-x: auto; margin: 16px calc(-1 * var(--gx)) 0; padding: 0 var(--gx); scroll-snap-type: x mandatory; scroll-padding: var(--gx); scrollbar-width: none; }
   .sugg {
-    flex: none; width: 128px; height: 112px; display: grid; grid-template-rows: 16px 32px 32px 16px; justify-items: center;
+    flex: none; width: 128px; height: 128px; display: grid; grid-template-rows: 16px 32px 32px 16px 16px; justify-items: center;
     padding: 0 8px; border-radius: var(--r); background: var(--sheet); border: 1px solid var(--line); scroll-snap-align: start;
   }
   .sugg.due { border-color: var(--biro); box-shadow: inset 0 0 0 1px var(--biro); }
   .sugg .emoji { grid-row: 2; font-size: 28px; line-height: 32px; translate: 0 calc(16px - 0.3em); }
   .sname { grid-row: 3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-sm); font-weight: 500; line-height: 32px; translate: 0 calc(16px - 0.3em); }
-  .why { grid-row: 4; font-size: var(--t-xs); color: var(--pencil); white-space: nowrap; line-height: 16px; translate: 0 calc(8px - 0.3em); }
+  /* due righe piccole, una per quadretto: il ritmo e l'ultima volta. Non escono mai dalla card */
+  .why { grid-row: 4; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-xs); color: var(--pencil); white-space: nowrap; line-height: 16px; translate: 0 calc(8px - 0.3em); }
+  .why.when { grid-row: 5; }
   .sugg.due .why { color: var(--biro); }
 
   .hint { color: var(--pencil); font-size: var(--t-sm); margin-top: 16px; line-height: 32px; translate: 0 calc(16px - 0.3em); }
