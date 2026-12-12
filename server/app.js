@@ -108,6 +108,8 @@ async function createSession(res, userId) {
   const t = newToken();
   await q(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))`,
     [sha256(t), userId, SESSION_DAYS]);
+  // pulizia a ogni accesso: le sessioni scadute di tutti, anche di chi non torna più
+  await q(`DELETE FROM sessions WHERE expires_at < now()`);
   setSessionCookie(res, t);
 }
 function setSessionCookie(res, t) {
@@ -237,7 +239,6 @@ app.post('/api/auth/login', wrap(async (req, res) => {
   // accesso riuscito: né questo tentativo né le password sbagliate di prima contano più
   await q(`DELETE FROM auth_attempts WHERE kind = 'login' AND net = $1 AND email = $2`, [net, email]);
   await createSession(res, rows[0].id);
-  await q(`DELETE FROM sessions WHERE user_id=$1 AND expires_at < now()`, [rows[0].id]);
   res.json({ ok: true });
 }));
 

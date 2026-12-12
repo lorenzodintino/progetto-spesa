@@ -50,6 +50,18 @@ describe('account e sessioni', () => {
     expect(rows[0].renewed).toBe(true);
   });
 
+  it('a ogni accesso si cancellano le sessioni scadute di tutti, anche di chi non torna più', async () => {
+    const { me: elsa } = await registered('Elsa');
+    const { email } = await registered('Fabio');
+    await q(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('scaduta', $1, now() - interval '1 day')`, [elsa.user.id]);
+
+    expect((await client().post('/api/auth/login', { email, password: 'password1' })).status).toBe(200);
+
+    const { rows } = await q(`SELECT token_hash FROM sessions WHERE user_id=$1`, [elsa.user.id]);
+    expect(rows).toHaveLength(1); // resta la sessione ancora valida
+    expect(rows[0].token_hash).not.toBe('scaduta');
+  });
+
   it('logout: la sessione non vale più', async () => {
     const { c } = await registered('Dario');
     await c.post('/api/auth/logout');

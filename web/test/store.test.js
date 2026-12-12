@@ -1,7 +1,7 @@
 // Store: coda offline vista dall'app (gli errori del server, "Fine spesa", le modifiche lasciate
 // dalla versione precedente). Le regole della coda da sola sono in outbox.test.js.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { app, finishShopping, flushOutbox, setStatus } from '../src/lib/store.svelte.js';
+import { api, app, finishShopping, flushOutbox, setStatus } from '../src/lib/store.svelte.js';
 import { fakeServer, listItem, me, offline } from './utils.js';
 
 const OUTBOX = 'spesa:outbox';
@@ -40,6 +40,13 @@ test('una spunta che riceve un errore temporaneo dal server va in coda, non si p
 
   expect(outbox()).toMatchObject([{ op: 'patch', id: 5, body: { status: 'taken' }, hid: 7 }]);
   expect(app.list[0].status).toBe('taken');
+});
+
+test('un errore del server senza spiegazione non dice che manca la connessione', async () => {
+  // così risponde Vercel quando la funzione si blocca o supera il tempo massimo: testo, non JSON
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('A server error has occurred\n\nFUNCTION_INVOCATION_TIMEOUT', { status: 504 })));
+
+  await expect(api('/list')).rejects.toMatchObject({ status: 504, message: 'Errore del server, riprova tra poco' });
 });
 
 test('fine spesa invia prima le spunte in coda', async () => {

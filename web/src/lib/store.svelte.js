@@ -57,7 +57,8 @@ export async function api(path, { method = 'GET', body, hid } = {}) {
     throw new ApiError(0, 'Sei offline');
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data.error || (res.status >= 500 ? 'Server non raggiungibile, riprova' : 'Errore'));
+  // 5xx senza spiegazione (es. la funzione di Vercel si blocca): il server è stato raggiunto, la rete va bene
+  if (!res.ok) throw new ApiError(res.status, data.error || (res.status >= 500 ? 'Errore del server, riprova tra poco' : 'Errore'));
   return data;
 }
 
